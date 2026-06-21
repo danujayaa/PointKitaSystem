@@ -1,29 +1,31 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Services\SupabaseAuthService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
 class LogoutController extends Controller
 {
-    public function __construct(private SupabaseAuthService $auth) {}
-
     public function logout(Request $request): RedirectResponse
     {
-        // Invalidasi token di Supabase
-        $token = session('supabase_access_token');
-        if ($token) {
-            $this->auth->logout($token);
-        }
+        // Logout user Laravel
+        Auth::logout();
 
-        // Hapus session Laravel
-        $request->session()->flush();
+        // Hapus session
+        $request->session()->invalidate();
+
+        // Regenerate CSRF token
         $request->session()->regenerateToken();
 
         return redirect()
             ->route('login')
-            ->with('success', 'Anda telah berhasil keluar.');
+            ->with('toast', [
+                'type'    => 'info',
+                'title'   => 'Sampai Jumpa!',
+                'message' => 'Anda telah berhasil keluar.',
+            ]);
     }
 }

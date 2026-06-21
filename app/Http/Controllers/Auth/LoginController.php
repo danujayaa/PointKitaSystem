@@ -1,51 +1,44 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
-use App\Services\SupabaseService;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function __construct(
-        private SupabaseService $supabase
-    ) {}
-
-    // GET /login → tampilkan form
+    // GET /login
     public function show(): View
     {
         return view('auth.loginPage');
     }
 
-    // POST /login → proses login
+    // POST /login
     public function store(LoginRequest $request): RedirectResponse
     {
-        // Kirim ke Supabase Auth API
-        $result = $this->supabase->login(
-            email:    $request->email,
-            password: $request->password,
-        );
+        // Data login
+        $credentials = [
+            'email'    => $request->email,
+            'password' => $request->password,
+        ];
 
-        // Jika gagal → kembali ke form dengan error
-        if (! $result['success']) {
+        // Coba login
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+
             return back()
                 ->withInput()
                 ->with('toast', [
                     'type'    => 'error',
                     'title'   => 'Login Gagal',
-                    'message' => $result['message'],
+                    'message' => 'Email atau password salah.',
                 ]);
         }
 
-        // Simpan token ke session Laravel
-        session([
-            'auth_token'   => $result['access_token'],
-            'refresh_token'=> $result['refresh_token'],
-            'user_id'      => $result['user_id'],
-            'user_email'   => $result['email'],
-        ]);
+        // Regenerate session agar aman
+        $request->session()->regenerate();
 
         // Redirect ke dashboard
         return redirect()
@@ -57,16 +50,13 @@ class LoginController extends Controller
             ]);
     }
 
-    // POST /logout → proses logout
+    // POST /logout
     public function destroy(): RedirectResponse
     {
-        $token = session('auth_token');
+        Auth::logout();
 
-        if ($token) {
-            $this->supabase->logout($token);
-        }
-
-        session()->flush();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
 
         return redirect()
             ->route('login')

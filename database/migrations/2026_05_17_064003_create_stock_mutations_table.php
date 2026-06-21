@@ -12,21 +12,15 @@ return new class extends Migration
 
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('store_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->foreignUuid('store_id');
 
             $table->foreignUuid('item_id')
-                ->nullable()
-                ->constrained('inventory_items')
-                ->nullOnDelete();
+                ->nullable();
 
             $table->foreignUuid('product_id')
-                ->nullable()
-                ->constrained()
-                ->nullOnDelete();
+                ->nullable();
 
-            $table->enum('type', ['in','out','adjusment']);
+            $table->enum('type', ['in','out','adjustment']);
 
             $table->decimal('quantity', 12, 2);
 
@@ -41,12 +35,10 @@ return new class extends Migration
             $table->text('notes')->nullable();
 
             $table->foreignUuid('created_by')
-                ->nullable()
-                ->constrained('store_members')
-                ->nullOnDelete();
+                ->nullable();
 
-            $table->timestamp('created_at')
-                ->useCurrent();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
         });
 
     }

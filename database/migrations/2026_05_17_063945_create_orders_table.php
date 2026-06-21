@@ -12,24 +12,18 @@ return new class extends Migration
 
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('store_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->foreignUuid('store_id');
 
             $table->foreignUuid('cashier_id')
-                ->nullable()
-                ->constrained('store_members')
-                ->nullOnDelete();
+                ->nullable();
 
             $table->foreignUuid('customer_id')
-                ->nullable()
-                ->constrained()
-                ->nullOnDelete();
+                ->nullable();
 
             $table->string('order_number');
 
-            $table->enum('status', ['pending','completed','cancelled'])->default('pending');
-            $table->enum('payment_method', ['tunai','qris','transfer','card','ewallet'])->default('tunai');
+            $table->enum('status', ['pending', 'completed', 'cancelled'])->default('pending');
+            $table->enum('payment_method', ['tunai', 'qris', 'transfer', 'card', 'ewallet'])->default('tunai');
 
             $table->decimal('subtotal', 12, 2)->default(0);
 
@@ -54,6 +48,8 @@ return new class extends Migration
             $table->timestamp('cancelled_at')->nullable();
 
             $table->text('cancel_reason')->nullable();
+
+            $table->boolean('is_active')->default(true);
 
             $table->timestamps();
         });

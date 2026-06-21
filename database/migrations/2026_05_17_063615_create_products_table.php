@@ -15,14 +15,10 @@ return new class extends Migration
 
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('store_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->foreignUuid('store_id');
 
             $table->foreignUuid('category_id')
-                ->nullable()
-                ->constrained()
-                ->nullOnDelete();
+                ->nullable();
 
             $table->string('name');
 

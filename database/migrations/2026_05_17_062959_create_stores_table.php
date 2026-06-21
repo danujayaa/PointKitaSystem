@@ -12,9 +12,7 @@ return new class extends Migration
 
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('owner_id')
-                ->constrained('users')
-                ->cascadeOnDelete();
+            $table->foreignUuid('owner_id');
 
             $table->string('name');
 
@@ -30,20 +28,20 @@ return new class extends Migration
 
             $table->text('website')->nullable();
 
-            $table->string('timezone')
-                ->default('Asia/Jakarta');
-
-            $table->string('currency')
-                ->default('IDR');
-
             $table->decimal('tax_rate', 5, 2)
                 ->default(10);
 
             $table->boolean('tax_enabled')
                 ->default(true);
 
+            $table->boolean('show_tax_on_receipt')->default(true);
+
             $table->decimal('service_rate', 5, 2)
                 ->default(0);
+
+            $table->boolean('service_enabled')->default(true);
+
+            $table->boolean('show_service_on_receipt')->default(true);
 
             $table->text('receipt_footer')->nullable();
 

@@ -18,8 +18,10 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('phone')->nullable();
             $table->string('profile_url')->nullable();
-            $table->enum('role', ['superadmin','owner','cashier'])->default('owner');
+            $table->enum('role', ['superadmin', 'owner', 'cashier'])->default('owner');
             $table->string('password');
+            $table->boolean('is_active')
+                ->default(true);
             $table->rememberToken();
             $table->timestamps();
         });

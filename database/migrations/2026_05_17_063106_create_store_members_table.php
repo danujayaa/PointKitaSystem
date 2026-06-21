@@ -12,13 +12,11 @@ return new class extends Migration
 
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('store_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->foreignUuid('store_id');
 
-            $table->foreignUuid('user_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->foreignUuid('user_id');
+
+            $table->enum('role', ['superadmin','owner','cashier'])->default('owner');
 
             $table->string('pin')->nullable();
 
@@ -28,13 +26,11 @@ return new class extends Migration
                 'malam',
                 'fleksibel'
             ]);
-            $table->enum('status', [
-                'aktif',
-                'nonaktif',
-            ]);
 
-            $table->timestamp('joined_at')
-                ->useCurrent();
+            $table->boolean('is_active')
+                ->default(true);
+
+           $table->timestamps();
         });
     }
 

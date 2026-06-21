@@ -12,14 +12,10 @@ return new class extends Migration
 
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('order_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->foreignUuid('order_id');
 
             $table->foreignUuid('product_id')
-                ->nullable()
-                ->constrained()
-                ->nullOnDelete();
+                ->nullable();
 
             $table->string('product_name');
 
@@ -31,8 +27,9 @@ return new class extends Migration
 
             $table->text('notes')->nullable();
 
-            $table->timestamp('created_at')
-                ->useCurrent();
+            $table->boolean('is_active')->default(true);
+
+            $table->timestamps();
         });
     }
 

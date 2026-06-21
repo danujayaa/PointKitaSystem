@@ -12,15 +12,13 @@ return new class extends Migration
 
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('store_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->foreignUuid('store_id');
 
             $table->string('name');
 
-            $table->string('category')->nullable();
+            $table->foreignUuid('category_id');
 
-            $table->string('unit')->default('pcs');
+            $table->foreignUuid('unit_id');
 
             $table->decimal('stock', 12, 2)->default(0);
 
@@ -29,8 +27,6 @@ return new class extends Migration
             $table->decimal('cost_price', 12, 2)->default(0);
 
             $table->string('supplier')->nullable();
-
-            $table->string('emoji')->nullable();
 
             $table->boolean('is_active')->default(true);
 

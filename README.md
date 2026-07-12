@@ -27,9 +27,6 @@ Dirancang dengan UI modern dan performa cepat, cocok untuk:
 
 ## ⚙️ Teknologi yang Digunakan
 
-- **Backend**: Laravel  
-- **Frontend**: Blade + Custom CSS  
-- **Authentication**: Supabase Auth  
-- **Database**: Supabase (PostgreSQL)  
-- **API Client**: Laravel HTTP Client  
+- **Framework**: Laravel  
+- **Database**: MySQL  
 

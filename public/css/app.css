@@ -5,12 +5,90 @@
     font-family: 'Poppins', sans-serif;
 }
 
-body {
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .45);
     display: flex;
-    background: #F3EDE5;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0;
+    visibility: hidden;
+    transition: .2s;
+    z-index: 9999;
 }
 
-.main {
+
+.confirm-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+.confirm-card {
+    width: 100%;
+    max-width: 400px;
+
+    background: #fff;
+    border-radius: 18px;
+
+    padding: 26px;
+    text-align: center;
+
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, .15);
+
+    transform: scale(.95);
+    transition: .2s;
+}
+
+
+.confirm-overlay.show .confirm-card {
+    transform: scale(1);
+}
+
+
+.confirm-icon {
+    width: 56px;
+    height: 56px;
+
+    margin: 0 auto 16px;
+
+    border-radius: 50%;
+
+    background: #FEF3C7;
+    color: #D97706;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 24px;
+    font-weight: 700;
+}
+
+
+#confirmTitle {
+    margin: 0;
+    font-size: 18px;
+}
+
+
+#confirmMessage {
+    margin: 10px 0 24px;
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+.confirm-actions {
+    display: flex;
+    gap: 10px;
+}
+
+
+.confirm-actions button {
     flex: 1;
-    padding: 30px;
 }

@@ -26,13 +26,6 @@ class RegisterController extends Controller
 
         DB::transaction(function () use ($request) {
 
-            $listPaymentMethods = ListPaymentMethod::where(
-                'is_active',
-                true
-            )
-                ->orderBy('sort_order')
-                ->get();
-
             // USER
             $user = User::create([
                 'name'     => $request->name,
@@ -41,33 +34,7 @@ class RegisterController extends Controller
                 'role'     => 'owner',
             ]);
 
-            // TOKO DEFAULT
-            $store = Store::create([
-                'owner_id' => $user->id,
-                'name' => $request->name . " Store",
-            ]);
 
-            // RELASI USER ↔ TOKO
-            StoreMember::create([
-                'store_id' => $store->id,
-                'user_id'  => $user->id,
-                'role'     => 'owner',
-            ]);
-
-            // RELASI PAYMENTMETHOD ↔ TOKO
-            $paymentMethods = ListPaymentMethod::query()
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->get();
-
-            foreach ($paymentMethods as $method) {
-
-                StorePaymentMethod::create([
-                    'store_id'               => $store->id,
-                    'list_payment_method_id' => $method->id,
-                    'is_active'              => true,
-                ]);
-            }
         });
 
         return redirect()

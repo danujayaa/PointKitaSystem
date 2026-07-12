@@ -1,9 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-// use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Help\HelpController;
+use App\Http\Controllers\Help\TicketController;
+use App\Http\Controllers\Inventory\InventoryCategoryController;
+use App\Http\Controllers\Inventory\InventoryController;
+use App\Http\Controllers\Inventory\UnitController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\Setting\SettingController;
+use App\Http\Controllers\Store\StoreController;
+use App\Http\Controllers\Store\StoreMemberController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,39 +44,83 @@ Route::middleware('guest')->group(function () {
     Route::post('/login',    [LoginController::class, 'store'])->name('login.store');
 });
 
-Route::post('/logout', [LoginController::class, 'destroy'])
-    ->name('logout')
-    ->middleware('auth.session');
+Route::middleware(['auth.session'])->group(function () {
 
-Route::middleware('auth.session')->group(function () {
-    Route::get('/dashboard', fn() => view('dashboard.dashboard'))->name('dashboard');
-    // ... route lainnya
+    Route::get('/create-store', [StoreController::class, 'create'])
+        ->name('store.create');
+
+    Route::post('/create-store', [StoreController::class, 'store'])
+        ->name('store.store');
 });
+
+Route::middleware(['auth.session', 'store.completed'])->group(function () {
+
+    Route::post('/logout', [LoginController::class, 'destroy'])
+        ->name('logout');
+
+    Route::get('/dashboard', function () {
+        return view('dashboard.dashboard');
+    })->name('dashboard');
+
+    Route::resource('product', ProductController::class);
+
+    Route::patch(
+        'product/{product}/toggle',
+        [ProductController::class, 'toggle']
+    )->name('product.toggle');
+
+    // Setting
+    Route::get('/setting', [SettingController::class, 'index'])
+        ->name('setting.index');
+
+    Route::put('/setting', [SettingController::class, 'update'])
+        ->name('setting.update');
+
+    // Help
+    Route::get('/help', [HelpController::class, 'index'])
+        ->name('help.index');
+
+    Route::resource('pengaduan', TicketController::class)
+        ->names('ticket');
+
+    Route::patch(
+        'ticket/{ticket}/cancel',
+        [TicketController::class, 'close']
+    )->name('ticket.close');
+
+    Route::resource('inventory', InventoryController::class)
+        ->names('inventory');
+
+    Route::resource('inventory-category', InventoryCategoryController::class)
+        ->names('inventory-category');
+
+    Route::resource('inventory-unit', UnitController::class)
+        ->names('inventory-unit');
+
+    Route::resource('employee', StoreMemberController::class)
+        ->names('employee');
+});
+
+// Route::fallback(function () {
+//     return response()->view('errors.404', [], 404);
+// });
 
 // Route::get('/dashboard', function () {
 //     return view('dashboard.dashboard');
 // })->middleware('auth.pointkita');
-Route::get('/product', function () {
-    return view('product.productPage');
-})->name('product');
+// Route::get('/product', function () {
+//     return view('product.productPage');
+// })->name('product');
 Route::get('/order', function () {
     return view('order/orderPage');
 })->name('order');
 Route::get('/cashier', function () {
     return view('cashier/cashierPage');
 })->name('cashier');
-Route::get('/stock', function () {
-    return view('stock/stockPage');
-})->name('stock');
+
 Route::get('/customer', function () {
     return view('customer/customerPage');
 })->name('customer');
-Route::get('/employee', function () {
-    return view('employee/employeePage');
-})->name('employee');
-Route::get('/setting', function () {
-    return view('setting/settingPage');
-})->name('setting');
-Route::get('/help', function () {
-    return view('help/helpPage');
-})->name('help');
+// Route::get('/setting', function () {
+//     return view('setting/settingPage');
+// })->name('setting');

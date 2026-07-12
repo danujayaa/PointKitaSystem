@@ -16,7 +16,8 @@ return new class extends Migration
 
             $table->string('name');
 
-            $table->string('business_type')->nullable();
+            $table->foreignUuid('business_type_id')
+                ->nullable();
 
             $table->text('address')->nullable();
 

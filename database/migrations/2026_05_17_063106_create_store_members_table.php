@@ -16,16 +16,9 @@ return new class extends Migration
 
             $table->foreignUuid('user_id');
 
-            $table->enum('role', ['superadmin','owner','cashier'])->default('owner');
-
             $table->string('pin')->nullable();
 
-            $table->enum('shift', [
-                'pagi',
-                'siang',
-                'malam',
-                'fleksibel'
-            ]);
+            $table->foreignUuid('shift_id')->nullable();
 
             $table->boolean('is_active')
                 ->default(true);

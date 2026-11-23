@@ -21,10 +21,13 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ListPaymentMethodSeeder::class,
-            HelpArticleSeeder::class,
-            HelpFaqSeeder::class,
-            SupportCategorySeeder::class,
             BusinessTypeSeeder::class,
+            HelpSeeder::class,
+            PageSectionSeeder::class,
+            PageSeeder::class,
+            PermissionSeeder::class,
+            UserSeeder::class,
+            TermSeeder::class,
         ]);
     }
 }

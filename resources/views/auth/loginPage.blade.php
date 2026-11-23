@@ -1,258 +1,432 @@
 <!DOCTYPE html>
-<html lang="id">
+
+<html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>Masuk — PointKita</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    <meta content="web_standard" name="shell-type" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .login-error {
+            padding: 12px 14px;
+            border: 1px solid #F2C6C6;
+            border-radius: 10px;
+            background: #FCEBEB;
+            color: #A32D2D;
+            font-size: 13px;
+        }
+
+        .login-success {
+            padding: 12px 14px;
+            border: 1px solid #C0DD97;
+            border-radius: 10px;
+            background: #EAF3DE;
+            color: #27500A;
+            font-size: 13px;
+        }
+    </style>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+<body class="min-h-screen bg-surface-ivory font-sans">
+    @include('components.toast')
+    <main class="min-h-screen w-full flex flex-col items-center justify-center">
+        <div class="w-full max-w-6xl overflow-hidden rounded-xl border border-surface-border bg-white shadow-terminal">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Sisi Kiri: Brand Showcase & POS Terminal Live Preview -->
+                {{-- Sisi Kiri: Brand Showcase & POS Terminal Live Preview --}}
+                <section class="hidden lg:flex flex-col gap-8 bg-brand-50 p-6 sm:p-8 lg:col-span-5 lg:p-10">
 
-    <div class="page">
+                    <div class="flex flex-col gap-4">
+                        {{-- Logo --}}
+                        <a class="flex items-center group" href="/">
+                            <img src="{{ asset('img/logo.svg') }}" alt="Logo PointKita">
+                        </a>
 
-        <!-- ── LEFT PANEL ── -->
-        <div class="left-panel">
-            <a href="/" class="panel-logo">
-                <span class="logo-dot"></span>
-                PointKita
-            </a>
+                        {{-- Heading --}}
+                        <h1
+                            class="text-3xl font-bold leading-tight tracking-tight text-ink-main sm:text-4xl">
+                            Kendali Toko Lebih Cepat, Rapi &amp; Aman.
+                        </h1>
 
-            <div class="panel-body">
-                <div class="panel-eyebrow">
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M2 5.5l2 2 4-4" />
-                    </svg>
-                    Sistem POS Terpercaya
-                </div>
-                <h2 class="panel-title">Satu Platform,<br><em>Semua Terkendali</em></h2>
-                <p class="panel-desc">Kelola kasir, stok, laporan, dan karyawan dalam satu dashboard yang simpel. Fokus berbisnis, biarkan PointKita yang urus sisanya.</p>
-
-                <div class="panel-stats">
-                    <div>
-                        <div class="pstat-val">2.000+</div>
-                        <div class="pstat-lbl">Pengguna aktif</div>
+                        <p class="mt-3 text-sm leading-6 text-ink-muted">
+                            Kelola kasir, inventori stok, dan laporan omzet harian
+                            secara real-time tanpa ribet.
+                        </p>
                     </div>
-                    <div class="pstat-divider"></div>
-                    <div>
-                        <div class="pstat-val">99.9%</div>
-                        <div class="pstat-lbl">Uptime server</div>
-                    </div>
-                    <div class="pstat-divider"></div>
-                    <div>
-                        <div class="pstat-val">4.9★</div>
-                        <div class="pstat-lbl">Rating pengguna</div>
-                    </div>
-                </div>
 
-                <img src="{{ asset('img/illustration.svg') }}" alt="Ilustrasi PointKita" class="panel-illustration">
-            </div>
+                    {{-- Gambar UMKM: mengisi ruang yang tersedia --}}
+                    <div class="relative min-h-48 flex-1 overflow-hidden rounded-xl shadow-subtle">
+                        <img src="{{ asset('img/umkm.jpg') }}" alt="Suasana operasional UMKM"
+                            class="absolute inset-0 h-full w-full object-cover object-center" loading="lazy">
 
-            <div class="panel-bottom">
-                <p class="panel-quote">"Sejak pakai PointKita, laporan harian saya selesai dalam hitungan menit."<br><strong style="color:rgba(255,255,255,.7);font-style:normal;font-size:12px">— Budi S., Pemilik Warung</strong></p>
-            </div>
-        </div>
-
-        <!-- ── RIGHT PANEL ── -->
-        <div class="right-panel">
-            <div class="form-card">
-
-                <div class="form-header">
-                    <div class="form-eyebrow">Selamat datang kembali</div>
-                    <h1 class="form-title">Masuk ke Akun</h1>
-                    <p class="form-sub">Silakan masukkan email dan kata sandi Anda untuk melanjutkan.</p>
-                </div>
-
-                <!-- Flash messages -->
-                @if (session('error'))
-                <div class="alert alert-error">{{ session('error') }}</div>
-                @endif
-
-                @if (session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
-                @endif
-
-                <form method="POST" action="{{ route('login.store') }}">
-                    @csrf
-
-                    <!-- Email -->
-                    <div class="form-group">
-                        <label for="email">Alamat Email</label>
-                        <div class="input-icon-wrap">
-                            <span class="input-prefix-icon">
-                                <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7">
-                                    <rect x="2" y="4" width="14" height="11" rx="2" />
-                                    <path d="M2 7l7 5 7-5" />
-                                </svg>
+                        <div
+                            class="absolute inset-0 flex items-end bg-gradient-to-t from-brand-950/80 via-brand-900/20 to-transparent p-4">
+                            <span class="flex items-center gap-1.5 text-xs font-medium text-white">
+                                Solusi praktis untuk operasional UMKM
                             </span>
-                            <input type="email" id="email" name="email" placeholder="contoh@gmail.com" required>
                         </div>
                     </div>
+                </section>
+                <!-- Sisi Kanan: Formulir Login Masuk Akun -->
+                <section class="flex flex-col justify-center bg-white p-6 sm:p-10 lg:col-span-7 lg:p-12">
+                    <div class="p-1 rounded-xl bg-surface-container flex gap-1 mb-space-lg"
+                        style="background-color: #F0F4F1; border: 1px solid #DFE7E1;">
 
-                    <!-- Password -->
-                    <div class="form-group">
-                        <label for="password">Kata Sandi</label>
-                        <div class="password-wrap input-icon-wrap">
-                            <span class="input-prefix-icon">
-                                <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7">
-                                    <rect x="4" y="8" width="10" height="8" rx="2" />
-                                    <path d="M6 8V6a3 3 0 016 0v2" />
-                                </svg>
-                            </span>
-                            <input type="password" id="password" name="password" placeholder="Masukkan kata sandi" required style="padding-left:40px">
-                            <button type="button" class="toggle-pw" onclick="togglePw('password', this)">
-                                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" class="icon-eye">
-                                    <path d="M1.5 9C3 5.5 5.7 3.5 9 3.5S15 5.5 16.5 9C15 12.5 12.3 14.5 9 14.5S3 12.5 1.5 9z" />
-                                    <circle cx="9" cy="9" r="2.5" />
-                                </svg>
+                        <button
+                            class="flex-1 py-2.5 px-4 rounded-lg font-sans-clean text-[14px] font-semibold text-center transition-all bg-brand-800 text-white flex items-center justify-center gap-2"
+                            id="tabOwner" type="button">
+                            <span class="material-symbols-outlined text-[18px]">storefront</span>
+                            Pemilik Usaha
+                        </button>
+
+                        <button
+                            class="flex-1 py-2.5 px-4 rounded-lg font-sans-clean text-[14px] font-semibold text-center transition-all text-on-surface-variant flex items-center justify-center gap-2"
+                            id="tabCashier" type="button">
+                            <span class="material-symbols-outlined text-[18px]">badge</span>
+                            Pegawai Outlet
+                        </button>
+
+                    </div>
+                    <div>
+                        {{-- Pesan sukses --}}
+                        @if (session('success'))
+                            <div class="login-success mb-5" role="status">
+                                {{ session('success') }}
+                            </div>
+                        @endif
+
+                        {{-- Pesan error login --}}
+                        @if (session('error'))
+                            <div class="login-error mb-5" role="alert">
+                                {{ session('error') }}
+                            </div>
+                        @endif
+
+                        {{-- Pesan validasi --}}
+                        @if ($errors->any())
+                            <div class="login-error mb-5" role="alert">
+                                <p class="mb-1 font-semibold">Login belum berhasil.</p>
+                                <ul class="list-inside list-disc space-y-1">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        <form class="flex flex-col gap-5" method="POST" action="{{ route('login') }}" id="ownerForm">
+                            @csrf
+                            <!-- Field: Email -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="mb-2 flex items-center justify-between gap-3">
+                                    <label class="text-sm font-semibold text-ink-main" for="identifier">
+                                        Email
+                                    </label>
+                                    <span
+                                        class="text-on-surface-variant font-normal font-label-sm text-label-sm">Contoh:
+                                        nama@tokokita.com</span>
+                                </div>
+
+                                <div class="relative flex items-center">
+                                    <span
+                                        class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3 pointer-events-none">mail</span>
+                                    <input
+                                        class="w-full h-12 pl-10 pr-4 rounded-lg bg-surface text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all placeholder:text-outline border border-surface-border"
+                                        id="identifier" placeholder="Masukkan Email terdaftar" required=""
+                                        type="email" name="email"
+                                        aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" />
+                                </div>
+                                @error('email')
+                                    <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <!-- Field: Password -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="mb-2 flex items-center justify-between gap-3">
+                                    <label class="text-sm font-semibold text-ink-main" for="password">Kata Sandi
+                                        Akun</label>
+                                    <a class="text-xs font-semibold text-brand-800 hover:text-brand-600 hover:underline"
+                                        href="{{ route('password.request') }}">Lupa Kata Sandi?</a>
+                                </div>
+                                <div class="relative flex items-center">
+                                    <span
+                                        class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3 pointer-events-none">lock</span>
+                                    <input
+                                        class="w-full h-12 pl-10 pr-4 rounded-lg bg-surface text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all placeholder:text-outline border border-surface-border"
+                                        id="password" placeholder="Masukkan kata sandi" required="" type="password"
+                                        name="password"
+                                        aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" />
+                                    <button
+                                        class="absolute right-3 text-brand-800 text-on-surface-variant hover:text-on-surface transition-colors p-1 flex items-center justify-center"
+                                        id="togglePassword" type="button">
+                                        <span class="material-symbols-outlined text-[20px]"
+                                            id="eyeIcon">visibility</span>
+                                    </button>
+                                </div>
+                                @error('password')
+                                    <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <!-- Checkbox Ingat Saya -->
+                            <div class="flex items-center justify-between pt-1">
+                                <label class="flex items-center gap-2.5 cursor-pointer">
+                                    <input {{ old('remember') ? 'checked' : '' }}
+                                        class="w-4 h-4 rounded bg-surface-container text-primary-container focus:ring-0 focus:outline-none cursor-pointer"
+                                        type="checkbox" name="remember" value="1" />
+                                    <span class="font-body-sm text-body-sm text-on-surface-variant">Ingat
+                                        saya</span>
+                                </label>
+                            </div>
+                            <!-- Tombol Submit Utama -->
+
+                            <button
+                                class="mt-1 flex min-h-12 w-full items-center justify-center gap-2
+                                rounded-lg bg-brand-800 px-4 py-3 text-sm font-semibold text-white
+                                shadow-subtle
+                                transition-all duration-300 ease-out
+                                hover:-translate-y-0.5 hover:bg-brand-900 hover:shadow-card-hover
+                                active:translate-y-0 active:scale-[0.98]
+                                focus-visible:outline-none focus-visible:ring-2
+                                focus-visible:ring-brand-400 focus-visible:ring-offset-2"
+                                type="submit">
+                                <span
+                                    class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:scale-110">
+                                    login
+                                </span>
+
+                                Masuk
                             </button>
+                        </form>
+
+                        <form class="hidden flex flex-col gap-5" id="cashierForm" method="POST"
+                            action="{{ route('login.cashier') }}">
+                            @csrf
+                            {{-- Field: Kode Toko --}}
+                            <div class="flex flex-col gap-1.5">
+                                <div class="mb-2 flex items-center justify-between gap-3">
+                                    <label class="text-sm font-semibold text-ink-main" for="outletId">
+                                        Kode Toko / Outlet ID
+                                    </label>
+                                    <span class="text-on-surface-variant font-normal font-label-sm text-label-sm">
+                                        Contoh: PK-7889
+                                    </span>
+                                </div>
+
+                                <div class="relative flex items-center">
+                                    <span
+                                        class="material-symbols-outlined absolute left-3 pointer-events-none text-[20px] text-on-surface-variant">
+                                        store
+                                    </span>
+
+                                    <input
+                                        class="w-full h-12 pl-10 pr-4 rounded-lg bg-surface text-on-surface font-body-md text-body-md
+                                        transition-all placeholder:text-outline border border-surface-border
+                                        focus:bg-surface-container-lowest focus:outline-none
+                                        focus-visible:ring-2 focus-visible:ring-brand-400"
+                                        id="outletId" name="store_code" placeholder="Masukkan kode toko"
+                                        type="text" autocomplete="off" required />
+                                </div>
+                            </div>
+
+                            {{-- Field: PIN Pegawai --}}
+                            <div class="flex flex-col gap-1.5">
+                                <div class="mb-2 flex items-center justify-between gap-3">
+                                    <label class="text-sm font-semibold text-ink-main" for="cashierPin">
+                                        PIN Pegawai
+                                    </label>
+                                    <span class="text-on-surface-variant font-normal font-label-sm text-label-sm">
+                                        6 angka
+                                    </span>
+                                </div>
+
+                                <div class="relative flex items-center">
+                                    <span
+                                        class="material-symbols-outlined absolute left-3 pointer-events-none text-[20px] text-on-surface-variant">
+                                        pin
+                                    </span>
+
+                                    <input
+                                        class="w-full h-12 pl-10 pr-4 rounded-lg bg-surface text-on-surface font-body-md text-body-md
+                                        tracking-[0.5em] text-center transition-all placeholder:text-outline
+                                        border border-surface-border focus:bg-surface-container-lowest
+                                        focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                                        id="cashierPin" name="pin" maxlength="6" inputmode="numeric"
+                                        pattern="[0-9]{6}" placeholder="••••••" type="password" autocomplete="off"
+                                        required />
+                                </div>
+                            </div>
+
+                            {{-- Numpad PIN --}}
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                @foreach (['1', '2', '3', '4', '5', '6', '7', '8', '9'] as $number)
+                                    <button
+                                        class="numpad-btn h-11 rounded-lg border border-surface-border bg-surface
+                                        text-on-surface text-base font-semibold
+                                        transition-all duration-200 hover:bg-surface-container
+                                        hover:border-brand-300 active:scale-[0.97]
+                                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                                        type="button">
+                                        {{ $number }}
+                                    </button>
+                                @endforeach
+
+                                <button
+                                    class="h-11 rounded-lg border border-surface-border bg-surface
+                                    text-on-surface-variant text-xs font-semibold
+                                    transition-all duration-200 hover:bg-surface-container
+                                    active:scale-[0.97]"
+                                    id="numpadClear" type="button">
+                                    Hapus
+                                </button>
+
+                                <button
+                                    class="numpad-btn h-11 rounded-lg border border-surface-border bg-surface
+                                    text-on-surface text-base font-semibold
+                                    transition-all duration-200 hover:bg-surface-container
+                                    hover:border-brand-300 active:scale-[0.97]"
+                                    type="button">
+                                    0
+                                </button>
+
+                                <button
+                                    class="h-11 flex items-center justify-center rounded-lg border border-surface-border
+                                    bg-surface text-on-surface-variant transition-all duration-200
+                                    hover:bg-surface-container active:scale-[0.97]"
+                                    id="numpadBack" type="button" aria-label="Hapus satu angka">
+                                    <span class="material-symbols-outlined text-[20px]">
+                                        backspace
+                                    </span>
+                                </button>
+                            </div>
+
+                            {{-- Submit --}}
+                            <button
+                                class="mt-1 flex min-h-12 w-full items-center justify-center gap-2
+                                rounded-lg bg-brand-800 px-4 py-3 text-sm font-semibold text-white
+                                shadow-subtle transition-all duration-300 ease-out
+                                hover:-translate-y-0.5 hover:bg-brand-900 hover:shadow-card-hover
+                                active:translate-y-0 active:scale-[0.98]
+                                focus-visible:outline-none focus-visible:ring-2
+                                focus-visible:ring-brand-400 focus-visible:ring-offset-2"
+                                type="submit">
+                                <span class="material-symbols-outlined text-[20px]">
+                                    point_of_sale
+                                </span>
+                                Masuk
+                            </button>
+                        </form>
+                    </div>
+                    <div>
+
+                        <div
+                            class="mt-7 flex flex-col items-center justify-between gap-3 border-t border-surface-border pt-5 text-center sm:flex-row sm:text-left">
+                            <p class="text-sm text-ink-muted">
+                                Belum memiliki toko?
+                                <a href="{{ route('register') }}"
+                                    class="ml-1 font-semibold text-brand-800 hover:underline">
+                                    Daftar sekarang
+                                </a>
+                            </p>
                         </div>
-                    </div>
 
-                    <!-- Remember + Forgot -->
-                    <div class="form-footer-row">
-                        <label class="remember-wrap">
-                            <input type="checkbox" name="remember">
-                            <span>Ingat saya</span>
-                        </label>
-                        <a href="#" class="forgot-link">Lupa kata sandi?</a>
-                    </div>
-
-                    <button type="submit" class="btn-submit">
-                        Masuk
-                        <!-- <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M2 7h10M8 3l4 4-4 4"/>
-          </svg> -->
-                    </button>
-
-                </form>
-
-                <div class="bottom-text">
-                    Belum punya akun? <a href="{{ route('register') }}">Daftar gratis</a>
-                </div>
-
-                <div class="trust-badges">
-                    <div class="trust-item">
-                        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#639922" stroke-width="1.8">
-                            <path d="M7 1l1.5 3.5L12 5l-2.5 2.5.5 3.5L7 9.5 4 11l.5-3.5L2 5l3.5-.5L7 1z" />
-                        </svg>
-                        SSL Terenkripsi
-                    </div>
-                    <div class="trust-item">
-                        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#639922" stroke-width="1.8">
-                            <path d="M7 2L3 4v4c0 2.5 1.8 4.5 4 5 2.2-.5 4-2.5 4-5V4L7 2z" />
-                        </svg>
-                        Data Aman
-                    </div>
-                    <div class="trust-item">
-                        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#639922" stroke-width="1.8">
-                            <circle cx="7" cy="7" r="5.5" />
-                            <path d="M4.5 7l2 2 3-3" />
-                        </svg>
-                        Gratis 30 Hari
-                    </div>
-                </div>
-
+                        <p class="mt-6 text-start text-xs leading-5 text-ink-subtle">
+                            © 2025 PointKita. Hak cipta dilindungi.
+                        </p>
+                </section>
             </div>
         </div>
-
-    </div>
-
+    </main>
     <script>
-        function togglePw(id, btn) {
-            const input = document.getElementById(id);
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            btn.querySelector('svg').style.color = isHidden ? '#3B6D11' : '';
-        }
+        (function initLoginInteractions() {
+            // Toggle Password Visibility
+            const togglePasswordBtn = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
 
-        function handleLogin(e) {
-            e.preventDefault();
-            showToast('error', 'Login Gagal', 'Email atau kata sandi yang Anda masukkan salah. Silakan coba lagi.');
-        }
-
-        const ICONS = {
-            success: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4 4 8-7"/></svg>`,
-            error: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><line x1="7" y1="7" x2="13" y2="13"/><line x1="13" y1="7" x2="7" y2="13"/></svg>`,
-            warning: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 17h16L10 2z"/><line x1="10" y1="9" x2="10" y2="13"/><circle cx="10" cy="15.5" r="0.8" fill="currentColor" stroke="none"/></svg>`,
-            info: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><line x1="10" y1="7" x2="10" y2="10"/><circle cx="10" cy="13.5" r="0.8" fill="currentColor" stroke="none"/></svg>`,
-        };
-
-        const DURATION = 5000; // ms
-
-        function showToast(type, title, message) {
-            const container = document.getElementById('toast-container');
-
-            // Hapus toast lama yang sudah ada (tumpuk maks 3)
-            const existing = container.querySelectorAll('.toast');
-            if (existing.length >= 3) {
-                closeToast(existing[0]);
+            if (togglePasswordBtn && passwordInput && eyeIcon) {
+                togglePasswordBtn.addEventListener('click', function() {
+                    const isPass = passwordInput.getAttribute('type') === 'password';
+                    passwordInput.setAttribute('type', isPass ? 'text' : 'password');
+                    eyeIcon.textContent = isPass ? 'visibility_off' : 'visibility';
+                });
             }
 
-            const id = 'toast-' + Date.now();
-            const toast = document.createElement('div');
-            toast.id = id;
-            toast.className = `toast ${type}`;
-            toast.setAttribute('role', 'alert');
-            toast.innerHTML = `
-      <div class="toast__icon">${ICONS[type] || ICONS.info}</div>
-      <div class="toast__body">
-        <p class="toast__title">${title}</p>
-        <p class="toast__msg">${message}</p>
-      </div>
-      <button class="toast__close" onclick="closeToast(this.closest('.toast'))" aria-label="Tutup">
-        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="1" y1="1" x2="13" y2="13"/>
-          <line x1="13" y1="1" x2="1" y2="13"/>
-        </svg>
-      </button>
-      <div class="toast__bar" style="--dur:${DURATION / 1000}s"></div>
-    `;
+            const tabOwner = document.getElementById('tabOwner');
+            const tabCashier = document.getElementById('tabCashier');
+            const ownerForm = document.getElementById('ownerForm');
+            const cashierForm = document.getElementById('cashierForm');
 
-            container.appendChild(toast);
+            if (tabOwner && tabCashier && ownerForm && cashierForm) {
+                const activeClasses = [
+                    'bg-brand-800',
+                    'text-white',
+                ];
 
-            // Auto-dismiss
-            let timer = setTimeout(() => closeToast(toast), DURATION);
+                const inactiveClasses = [
+                    'text-on-surface-variant',
+                ];
 
-            // Pause saat hover
-            toast.addEventListener('mouseenter', () => {
-                clearTimeout(timer);
-                toast.querySelector('.toast__bar').style.animationPlayState = 'paused';
-            });
-            toast.addEventListener('mouseleave', () => {
-                toast.querySelector('.toast__bar').style.animationPlayState = 'running';
-                timer = setTimeout(() => closeToast(toast), 1800);
-            });
-        }
+                function setActiveTab(activeTab, inactiveTab, activeForm, inactiveForm) {
+                    activeTab.classList.add(...activeClasses);
+                    activeTab.classList.remove(...inactiveClasses);
 
-        function closeToast(toast) {
-            if (!toast || toast.classList.contains('leaving')) return;
-            toast.classList.add('leaving');
-            toast.addEventListener('animationend', () => toast.remove(), {
-                once: true
-            });
-        }
+                    inactiveTab.classList.remove(...activeClasses);
+                    inactiveTab.classList.add(...inactiveClasses);
 
-        // ── Auto-tampilkan toast dari PHP flash (simulasi) ──
-        // Di Laravel nyata, ini di-generate oleh Blade template:
-        //   @if(session('toast'))
-        //   <script>showToast(...);<\/script>
-        //   @endif
-        window.addEventListener('DOMContentLoaded', () => {
-            // Simulasi toast "register berhasil" yang datang dari redirect
-            setTimeout(() => {
-                showToast(
-                    'success',
-                    'Akun berhasil dibuat! 🎉',
-                    'Selamat datang, Danu Jaya! Silakan masuk dengan akun baru Anda.'
-                );
-            }, 600);
-        });
+                    activeForm.classList.remove('hidden');
+                    inactiveForm.classList.add('hidden');
+                }
+
+                tabOwner.addEventListener('click', function() {
+                    setActiveTab(tabOwner, tabCashier, ownerForm, cashierForm);
+                });
+
+                tabCashier.addEventListener('click', function() {
+                    setActiveTab(tabCashier, tabOwner, cashierForm, ownerForm);
+                });
+            }
+
+            // Numpad Touch Input for Cashier PIN
+            const pinInput = document.getElementById('cashierPin');
+            const numpadButtons = document.querySelectorAll('.numpad-btn');
+            const numpadClear = document.getElementById('numpadClear');
+            const numpadBack = document.getElementById('numpadBack');
+
+            if (pinInput) {
+                numpadButtons.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        if (pinInput.value.length < 6) {
+                            pinInput.value += this.innerText.trim();
+                        }
+                    });
+                });
+
+                if (numpadClear) {
+                    numpadClear.addEventListener('click', function() {
+                        pinInput.value = '';
+                    });
+                }
+
+                if (numpadBack) {
+                    numpadBack.addEventListener('click', function() {
+                        pinInput.value = pinInput.value.slice(0, -1);
+                    });
+                }
+            }
+        })();
     </script>
-
 </body>
 
 </html>

@@ -64,7 +64,9 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'auth.session' => \App\Http\Middleware\AuthSession::class,
-        'store.access'    => \App\Http\Middleware\CheckStoreAccess::class,
         'store.completed' => \App\Http\Middleware\EnsureStoreCompleted::class,
+        'permission'    => \App\Http\Middleware\CheckPagePermission::class,
+        'superadmin'    => \App\Http\Middleware\SuperAdmin::class,
+        'pos.session' => \App\Http\Middleware\EnsurePosSession::class,
     ];
 }

@@ -14,16 +14,16 @@ return new class extends Migration
         Schema::create('help_faqs', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
+            // Relasi opsional ke jenis bisnis
+            $table->foreignUuid('business_type_id')
+                ->nullable()
+                ->constrained('business_types')
+                ->nullOnDelete();
+
             $table->string('question');
-
             $table->text('answer');
-
-            $table->integer('sort_order')
-                ->default(0);
-
-            $table->boolean('is_active')
-                ->default(true);
-
+            $table->integer('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

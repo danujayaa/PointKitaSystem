@@ -14,14 +14,13 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
-            $table->string('email')->unique();
+            $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('phone')->nullable();
             $table->string('profile_url')->nullable();
-            $table->enum('role', ['superadmin', 'owner', 'cashier'])->default('owner');
-            $table->string('password');
-            $table->boolean('is_active')
-                ->default(true);
+            $table->string('password')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->boolean('is_superadmin')->default(false);
             $table->rememberToken();
             $table->timestamps();
         });

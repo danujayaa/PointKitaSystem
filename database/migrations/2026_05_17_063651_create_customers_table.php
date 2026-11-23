@@ -12,31 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('customers', function (Blueprint $table) {
-
             $table->uuid('id')->primary();
-
-            $table->foreignUuid('store_id');
-
+            $table->foreignUuid('store_id')->constrained('stores')->cascadeOnDelete();
             $table->string('name');
-
             $table->string('phone')->nullable();
-
-            $table->string('email')->nullable();
-
-            $table->string('tier')->default('baru');
-
             $table->integer('points')->default(0);
-
-            $table->decimal('total_spent', 12, 2)->default(0);
-
-            $table->integer('visit_count')->default(0);
-
             $table->timestamp('last_visit')->nullable();
-
             $table->text('notes')->nullable();
-
             $table->boolean('is_active')->default(true);
-
             $table->timestamps();
         });
     }

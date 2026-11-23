@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
-use App\Models\Store\StoreMember;
-use App\Services\InventoryService;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Queue\Events\Looping;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,7 +14,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if (
+            $this->app->environment('local')
+            && class_exists(\Laravel\Telescope\TelescopeServiceProvider::class)
+        ) {
+            $this->app->register(
+                \Laravel\Telescope\TelescopeServiceProvider::class
+            );
+
+            $this->app->register(
+                \App\Providers\TelescopeServiceProvider::class
+            );
+        }
     }
 
     /**
@@ -22,28 +33,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer('components.sidebar', function ($view) {
-
-            $storeMember = StoreMember::where('user_id', auth()->id())->first();
-
-            if (!$storeMember) {
-
-                $view->with([
-                    'stockAlert' => 0,
-                    'stockEmpty' => 0,
-                    'stockLow' => 0,
-                ]);
-
-                return;
+        Event::listen(Looping::class, function () {
+            if (config('queue.default') !== 'sync') {
+                Cache::put(
+                    'system:queue:heartbeat',
+                    now()->timestamp,
+                    90
+                );
             }
-
-            $inventoryService = app(InventoryService::class);
-
-            $view->with([
-                'stockAlert' => $inventoryService->getStockAlertCount($storeMember->store_id),
-                'stockEmpty' => $inventoryService->getEmptyStockCount($storeMember->store_id),
-                'stockLow' => $inventoryService->getLowStockCount($storeMember->store_id),
-            ]);
         });
     }
 }

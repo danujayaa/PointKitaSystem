@@ -3,73 +3,168 @@
 namespace App\Http\Requests\Setting;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class SettingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     public function rules(): array
     {
         return [
-            // ── Store info ──
-            'name'                    => ['nullable', 'string', 'max:120'],
-            'business_type'           => ['nullable', 'string', 'max:60'],
-            'address'                 => ['nullable', 'string', 'max:500'],
-            'phone'                   => ['nullable', 'string', 'max:20'],
-            'email'                   => ['nullable', 'email', 'max:120'],
-            'website'                 => ['nullable', 'string', 'max:255'],
-            'logo'                    => ['nullable', 'image', 'max:2048'],
+            /*
+            |--------------------------------------------------------------------------
+            | STORE
+            |--------------------------------------------------------------------------
+            */
+            'name' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'email' => ['nullable', 'email', 'max:255'],
 
-            // ── Pajak & biaya ──
-            'tax_enabled'             => ['nullable', 'boolean'],
-            'tax_rate'                => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'show_tax_on_receipt'     => ['nullable', 'boolean'],
-            'service_enabled'         => ['nullable', 'boolean'],
-            'service_rate'            => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'tax_enabled' => ['nullable', 'boolean'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+
+            'service_enabled' => ['nullable', 'boolean'],
+            'service_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+
+            'show_tax_on_receipt' => ['nullable', 'boolean'],
             'show_service_on_receipt' => ['nullable', 'boolean'],
+            'show_logo_on_receipt' => ['nullable', 'boolean'],
+            'show_address_on_receipt' => ['nullable', 'boolean'],
+            'show_cashier_on_receipt' => ['nullable', 'boolean'],
+            'uses_table'          => ['nullable', 'boolean'],
+            'uses_kitchen'        => ['nullable', 'boolean'],
+            'uses_modifier'       => ['nullable', 'boolean'],
+            'uses_variant'        => ['nullable', 'boolean'],
+            'uses_purchase_order' => ['nullable', 'boolean'],
+            'digital_receipt_enabled' => ['nullable', 'boolean'],
 
-            // ── Struk ──
-            'receipt_footer'          => ['nullable', 'string', 'max:300'],
+            'timezone' => ['nullable', 'string', 'max:100'],
+            'currency' => ['nullable', 'string', 'max:10'],
+            'business_date_cutoff' => ['nullable', 'date_format:H:i'],
+            'receipt_prefix'       => ['nullable', 'string', 'max:10'],
+            'order_prefix'         => ['nullable', 'string', 'max:10'],
+            'receipt_footer' => ['nullable', 'string', 'max:1000'],
+            'logo_url' => ['nullable', 'string', 'max:255'],
 
-            // ── Payment methods ──
-            'payment_changes'         => ['nullable', 'string',],
+            'payment_changes' => ['nullable', 'string'],
 
-            // ── Profile ──
-            'full_name'               => ['nullable', 'string', 'max:120'],
-            'profile_photo'           => ['nullable', 'image', 'max:2048'],
-            'profile_email'           => ['nullable', 'email', 'max:120'],
-            'profile_phone'           => ['nullable', 'string', 'max:20'],
+            /*
+            |--------------------------------------------------------------------------
+            | PROFILE
+            |--------------------------------------------------------------------------
+            */
+            'full_name' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
 
-            // ── Password ──
-            'old_password'            => ['nullable', 'string'],
-            'new_password'            => ['nullable', 'string', 'min:8', 'confirmed'],
+            'profile_email' => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')
+                    ->ignore(auth()->id()),
+            ],
+
+            'profile_phone' => [
+                'nullable',
+                'string',
+                'max:20',
+            ],
+
+            'profile_photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:2048',
+            ],
+
+            'remove_profile_photo' => [
+                'nullable',
+                'boolean',
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | PASSWORD
+            |--------------------------------------------------------------------------
+            */
+            'old_password' => [
+                'nullable',
+                'string',
+            ],
+
+            'new_password' => [
+                'nullable',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
+
+            'new_password_confirmation' => [
+                'nullable',
+                'string',
+            ],
+
+            'old_pin' => [
+                'nullable',
+                'string',
+                'regex:/^[0-9]{6}$/',
+            ],
+
+            'new_pin' => [
+                'nullable',
+                'string',
+                'regex:/^[0-9]{6}$/',
+            ],
+
+            'new_pin_confirmation' => [
+                'nullable',
+                'same:new_pin',
+            ],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'email.email'            => 'Format email toko tidak valid.',
-            'profile_email.email'    => 'Format email profil tidak valid.',
-            'tax_rate.max'           => 'Pajak maksimal 100%.',
-            'new_password.min'       => 'Kata sandi baru minimal 8 karakter.',
-            'new_password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-            'logo.image'             => 'Logo harus berupa gambar.',
-            'logo.max'               => 'Ukuran logo maksimal 2MB.',
+            'profile_email.email' =>
+            'Format email tidak valid.',
+
+            'profile_email.unique' =>
+            'Email sudah digunakan oleh pengguna lain.',
+
+            'profile_photo.image' =>
+            'File harus berupa gambar.',
+
+            'profile_photo.mimes' =>
+            'Foto harus berformat JPG, JPEG, atau PNG.',
+
+            'profile_photo.max' =>
+            'Ukuran foto maksimal 2 MB.',
+
+            'new_password.min' =>
+            'Password baru minimal 8 karakter.',
+
+            'new_password.confirmed' =>
+            'Konfirmasi password baru tidak sama.',
         ];
     }
 
-    // Konversi checkbox boolean sebelum validasi
-    protected function prepareForValidation(): void
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
     {
-        $this->merge([
-            'tax_enabled'             => $this->boolean('tax_enabled'),
-            'service_enabled'         => $this->boolean('service_enabled'),
-            'show_tax_on_receipt'     => $this->boolean('show_tax_on_receipt'),
-            'show_service_on_receipt' => $this->boolean('show_service_on_receipt'),
+        Log::warning('SettingRequest validation failed', [
+            'errors' => $validator->errors()->toArray(),
+            'input'  => $this->except(['old_password', 'new_password', 'new_password_confirmation', 'old_pin', 'new_pin', 'new_pin_confirmation']),
         ]);
+
+        parent::failedValidation($validator);
     }
 }

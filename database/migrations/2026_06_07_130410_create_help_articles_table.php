@@ -14,19 +14,17 @@ return new class extends Migration
         Schema::create('help_articles', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
+            // Relasi opsional ke jenis bisnis (null = panduan umum untuk semua)
+            $table->foreignUuid('business_type_id')
+                ->nullable()
+                ->constrained('business_types')
+                ->nullOnDelete();
+
             $table->string('title');
-
-            $table->string('slug')
-                ->unique();
-
+            $table->string('slug')->unique();
             $table->longText('content');
-
-            $table->integer('views')
-                ->default(0);
-
-            $table->boolean('is_active')
-                ->default(true);
-
+            $table->integer('views')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

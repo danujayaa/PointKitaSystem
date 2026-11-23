@@ -4,25 +4,31 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class EnsureStoreCompleted
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next)
-    {
+    public function handle(
+        Request $request,
+        Closure $next
+    ): Response {
         $user = auth()->user();
 
-        if ($user) {
+        if (!$user) {
+            return $next($request);
+        }
 
-            $hasStore = $user->members()->exists();
+        // Superadmin tidak membutuhkan store
+        if ($user->role === 'superadmin') {
+            return $next($request);
+        }
 
-            if (! $hasStore) {
-                return redirect()->route('store.create');
-            }
+        // Owner / Cashier wajib mempunyai StoreMember
+        if (!$user->member) {
+            return redirect()->route('store.create');
         }
 
         return $next($request);

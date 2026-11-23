@@ -12,17 +12,23 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $table) {
-
             $table->uuid('id')->primary();
+            $table->foreignUuid('store_id')->constrained('stores')->cascadeOnDelete();
 
-            $table->foreignUuid('store_id');
+            // Penambahan sesuai saran:
+            $table->foreignUuid('parent_id')
+                ->nullable()
+                ->constrained('categories')
+                ->nullOnDelete(); // Untuk sub-kategori / kategori bertingkat
 
+            $table->string('code')->nullable(); // Kode kategori (opsional untuk pencarian cepat)
             $table->string('name');
 
+            // Scope penggunaan untuk sistem hybrid (menu kafe, produk retail, atau jasa)
+            $table->enum('scope', ['menu', 'retail', 'service'])->default('menu');
+
             $table->integer('sort_order')->default(0);
-
             $table->boolean('is_active')->default(true);
-
             $table->timestamps();
         });
     }

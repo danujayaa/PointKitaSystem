@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('order_item_modifiers', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('order_item_id')->constrained('order_items')->cascadeOnDelete();
+            $table->foreignUuid('modifier_option_id')->nullable()->constrained('modifier_options')->nullOnDelete();
+
+            // Snapshot Nama & Harga untuk Histori
+            $table->string('modifier_group_name');       // Contoh: "Extra Topping"
+            $table->string('modifier_option_name');      // Contoh: "Boba"
+            $table->decimal('unit_price', 12, 2)->default(0); // Rp 5.000
+            $table->integer('quantity')->default(1);
+            $table->decimal('subtotal', 12, 2)->default(0);
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('order_item_modifiers');
+    }
+};

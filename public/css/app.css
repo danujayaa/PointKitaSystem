@@ -1,8 +1,80 @@
+
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: 'Poppins', sans-serif;
+}
+
+:root {
+    --green-50: #EAF3DE;
+    --green-100: #C0DD97;
+    --green-400: #639922;
+    --green-600: #3B6D11;
+    --green-800: #27500A;
+
+    --amber-50: #FAEEDA;
+    --amber-100: #FAC775;
+    --amber-400: #BA7517;
+    --amber-600: #854F0B;
+
+    --red-50: #FCEBEB;
+    --red-400: #E24B4A;
+    --red-600: #A32D2D;
+
+    --blue-50: #E6F1FB;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+
+    --gray-50: #F7F6F2;
+    --gray-100: #EEEDE8;
+    --gray-200: #D3D1C7;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --gray-800: #3A3A38;
+    --gray-900: #1E1E1C;
+    --white: #FFFFFF;
+    --border: #E2E0D8;
+    --border-s: #CACAC0;
+
+    --sidebar-w: 230px;
+    --sidebar-collapsed: 64px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, .06);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, .08);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, .1);
+    --transition: .22s cubic-bezier(.4, 0, .2, 1);
+}
+
+.page-content {
+    padding: 24px;
+    display: flex;
+    overflow-y: auto;
+    flex-direction: column;
+    /* gap: 20px; */
+    height: 100%;
+}
+
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gray-200);
+    border-radius: 4px
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-400);
 }
 
 .confirm-overlay {
@@ -12,58 +84,43 @@
     display: flex;
     align-items: center;
     justify-content: center;
-
     opacity: 0;
     visibility: hidden;
     transition: .2s;
     z-index: 9999;
 }
 
-
 .confirm-overlay.show {
     opacity: 1;
     visibility: visible;
 }
 
-
 .confirm-card {
     width: 100%;
     max-width: 400px;
-
     background: #fff;
     border-radius: 18px;
-
     padding: 26px;
     text-align: center;
-
-    box-shadow:
-        0 20px 45px rgba(0, 0, 0, .15);
-
+    box-shadow: 0 20px 45px rgba(0, 0, 0, .15);
     transform: scale(.95);
     transition: .2s;
 }
-
 
 .confirm-overlay.show .confirm-card {
     transform: scale(1);
 }
 
-
 .confirm-icon {
     width: 56px;
     height: 56px;
-
     margin: 0 auto 16px;
-
     border-radius: 50%;
-
     background: #FEF3C7;
     color: #D97706;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     font-size: 24px;
     font-weight: 700;
 }
@@ -92,3 +149,5 @@
 .confirm-actions button {
     flex: 1;
 }
+
+
